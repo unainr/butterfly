@@ -1,0 +1,1252 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Melli — Master 3D Artistry</title>
+  <meta name="description" content="Master 3D animation in just three days with our newest program.">
+  <meta property="og:title" content="Melli — Master 3D Artistry">
+  <meta property="og:description" content="Master 3D animation in just three days with our newest program.">
+  <meta property="og:type" content="website">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --ink: #0d0b1a;
+      --muted: #4a4568;
+      --lilac: #e7e3fb;
+      --num: #cfc6f6;
+      --num-dark: rgba(214,203,255,.55);
+      --violet: #5b3bd1;
+      --pad: clamp(18px, 3.2vw, 46px);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: auto; }
+    body {
+      font-family: "Poppins", system-ui, sans-serif;
+      color: var(--ink);
+      background: var(--lilac);
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: inherit; text-decoration: none; }
+
+    /* NAV */
+    .nav {
+      position: fixed;
+      z-index: 30;
+      top: 0;
+      left: 0;
+      right: 0;
+      display: flex;
+      align-items: center;
+      padding: 18px var(--pad) 0;
+      pointer-events: none;
+    }
+    .nav > * { pointer-events: auto; }
+    .logo {
+      width: 40px;
+      height: 40px;
+      display: grid;
+      place-items: center;
+      margin-right: clamp(28px, 5vw, 66px);
+    }
+    .logo svg {
+      width: 38px;
+      height: 38px;
+      transition: transform .6s cubic-bezier(.2,.8,.2,1);
+    }
+    .logo:hover svg { transform: rotate(90deg); }
+    .nav__links {
+      display: flex;
+      gap: clamp(22px, 4.5vw, 58px);
+      font-size: 15.5px;
+      font-weight: 400;
+    }
+    .nav__links a { position: relative; }
+    .nav__links a::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: -3px;
+      height: 1.5px;
+      background: currentColor;
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform .35s ease;
+    }
+    .nav__links a:hover::after { transform: scaleX(1); }
+    .nav__cta {
+      margin-left: auto;
+      font-weight: 600;
+      font-size: 16px;
+      padding-right: clamp(0px, 4vw, 70px);
+    }
+    .nav, .badge { transition: color .5s ease; }
+    body.on-dark .nav, body.on-dark .badge { color: #fff; }
+
+    /* BADGE */
+    .badge {
+      position: fixed;
+      z-index: 30;
+      right: var(--pad);
+      bottom: 22px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12.5px;
+      font-weight: 500;
+      color: #2b2550;
+    }
+    .badge b { font-weight: 700; color: var(--violet); }
+    body.on-dark .badge b { color: #d9ccff; }
+    .badge svg { width: 20px; height: 20px; }
+
+    /* BEE CANVAS */
+    #bee {
+      position: fixed;
+      inset: 0;
+      z-index: 20;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 1.2s ease;
+    }
+    #bee.ready { opacity: 1; }
+
+    /* SECTIONS */
+    section {
+      position: relative;
+      min-height: 100vh;
+      height: 100vh;
+      overflow: hidden;
+    }
+    .flower {
+      position: absolute;
+      pointer-events: none;
+      user-select: none;
+      will-change: transform;
+    }
+
+    /* HERO */
+    .hero {
+      background: #e4e0fa url("https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20261016_130303_301c35dd-e2d1-4b40-a396-2b53f884d787.png") center/cover no-repeat;
+      overflow: visible;
+      z-index: 3;
+    }
+    .hero h1 {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 15.5vh;
+      text-align: center;
+      font-weight: 800;
+      font-size: clamp(42px, 6.25vw, 112px);
+      line-height: 1.04;
+      letter-spacing: -.035em;
+      color: var(--ink);
+      text-shadow: 0 0 40px rgba(255,255,255,.35);
+      will-change: transform;
+      z-index: 2;
+    }
+    .hero h1 .line { display: block; overflow: hidden; padding-bottom: .06em; }
+    .hero h1 .line span { display: inline-block; transform: translateY(110%); }
+    .loaded .hero h1 .line span {
+      animation: rise 1.1s cubic-bezier(.2,.8,.15,1) forwards;
+    }
+    .hero h1 .line:nth-child(2) span { animation-delay: .12s; }
+    @keyframes rise { to { transform: translateY(0); } }
+    .hero__side {
+      position: absolute;
+      right: clamp(24px, 6.5vw, 120px);
+      top: 59vh;
+      width: min(260px, 80vw);
+      z-index: 2;
+      opacity: 0;
+    }
+    .loaded .hero__side { animation: fade 1s .7s ease forwards; }
+    .hero__side p {
+      font-size: clamp(15px, 1.45vw, 20px);
+      line-height: 1.32;
+      color: var(--muted);
+      font-weight: 400;
+    }
+    @keyframes fade {
+      from { opacity: 0; transform: translateY(16px); }
+      to { opacity: 1; transform: none; }
+    }
+    .join {
+      display: inline-flex;
+      align-items: center;
+      gap: 14px;
+      margin-top: 40px;
+      font-weight: 600;
+      font-size: clamp(15px, 1.4vw, 19px);
+    }
+    .join i {
+      width: 25px;
+      height: 32px;
+      border: 1.8px solid currentColor;
+      border-radius: 10px;
+      display: grid;
+      place-items: center;
+      transition: transform .35s ease, background .35s;
+    }
+    .join i svg { width: 9px; height: 9px; }
+    .join:hover i { transform: translateX(4px); }
+    .hero .flower--cosmos {
+      width: clamp(420px, 64vw, 1100px);
+      left: -14vw;
+      bottom: -24vw;
+      transform-origin: 60% 40%;
+      filter: hue-rotate(-52deg) saturate(1.14) drop-shadow(0 30px 40px rgba(60,80,170,.20));
+      z-index: 1;
+    }
+
+    /* SHARED TYPE */
+    .num {
+      font-weight: 600;
+      line-height: .8;
+      letter-spacing: -.06em;
+      font-size: clamp(110px, 15vw, 250px);
+      color: var(--num);
+    }
+    .title {
+      font-weight: 700;
+      font-size: clamp(30px, 3.4vw, 56px);
+      line-height: 1.12;
+      letter-spacing: -.02em;
+    }
+    .copy {
+      margin-top: 22px;
+      font-size: clamp(13.5px, 1.05vw, 16px);
+      line-height: 1.6;
+      color: var(--muted);
+      max-width: 420px;
+    }
+    .reveal {
+      opacity: 0;
+      transform: translateY(40px);
+      transition: opacity 1s ease, transform 1.1s cubic-bezier(.2,.8,.15,1);
+    }
+    .in .reveal { opacity: 1; transform: none; }
+    .in .reveal.d1 { transition-delay: .1s; }
+    .in .reveal.d2 { transition-delay: .22s; }
+    .in .reveal.d3 { transition-delay: .34s; }
+
+    /* SECTION 01 */
+    .s1 {
+      background: linear-gradient(180deg, #e4e0fa 0%, #ece9fc 100%);
+      z-index: 2;
+    }
+    .s1 .flower--hang {
+      width: clamp(380px, 46vw, 820px);
+      left: -9vw;
+      top: -14vw;
+      transform-origin: 50% 0%;
+      filter: hue-rotate(56deg) saturate(1.12);
+    }
+    .s1 .num { position: absolute; left: 6vw; top: 50vh; }
+    .s1 .text {
+      position: absolute;
+      left: 50vw;
+      top: 41vh;
+      width: min(520px, 44vw);
+    }
+
+    /* SECTION 02 (dark) */
+    .s2 {
+      background: #3a1f8c url("https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20261017_132814_c3d2b090-c27d-49d1-8107-66d0cfa216c2.png") center/cover no-repeat;
+      color: #fff;
+      z-index: 3;
+    }
+    .s2::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, rgba(25,10,70,.45) 0%, rgba(25,10,70,0) 55%);
+    }
+    .s2 .num { color: var(--num-dark); position: relative; }
+    .s2 .text {
+      position: absolute;
+      left: 6vw;
+      top: 22vh;
+      width: min(500px, 46vw);
+    }
+    .s2 .title { margin-top: 22px; }
+    .s2 .copy { color: rgba(240,234,255,.82); }
+    .s2 .flower--iris {
+      width: clamp(380px, 46vw, 820px);
+      right: -8vw;
+      bottom: -20vw;
+      transform-origin: 30% 30%;
+      filter: hue-rotate(-44deg) saturate(1.16) brightness(1.06) drop-shadow(0 40px 60px rgba(20,0,60,.45));
+      z-index: 2;
+    }
+
+    /* SECTION 03 */
+    .s3 {
+      background: linear-gradient(180deg, #ece9fc 0%, #e7e3fb 100%);
+      z-index: 1;
+    }
+    .s3 .flower--passion {
+      width: clamp(360px, 42vw, 760px);
+      left: -10vw;
+      top: 6vh;
+      transform-origin: 40% 50%;
+      filter: hue-rotate(48deg) saturate(1.1);
+    }
+    .s3 .text {
+      position: absolute;
+      left: 54vw;
+      top: 26vh;
+      width: min(500px, 40vw);
+    }
+    .s3 .title { margin-top: 24px; }
+
+    /* FOOTER */
+    .foot {
+      background: #e7e3fb;
+      height: 100vh;
+      z-index: 1;
+    }
+    .foot .brand {
+      position: absolute;
+      left: var(--pad);
+      bottom: 80px;
+    }
+    .foot .brand strong {
+      display: block;
+      font-size: clamp(30px, 3vw, 46px);
+      font-weight: 700;
+      letter-spacing: -.02em;
+    }
+    .foot .brand span { font-size: 14px; color: var(--muted); }
+    .foot .cols {
+      position: absolute;
+      right: calc(var(--pad) + 120px);
+      bottom: 80px;
+      display: flex;
+      gap: 64px;
+      font-size: 14.5px;
+      font-weight: 500;
+    }
+    .foot .cols a { display: block; line-height: 1.9; }
+    .foot .cols a:hover { color: var(--violet); }
+    .foot .cta {
+      position: absolute;
+      left: 50%;
+      top: 18vh;
+      transform: translateX(-50%);
+      text-align: center;
+    }
+    .foot .cta .title { font-size: clamp(30px, 3.6vw, 60px); }
+
+    /* LOADER */
+    .loader {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: var(--lilac);
+      display: grid;
+      place-items: center;
+      transition: opacity .8s ease, visibility .8s;
+    }
+    .loader.done { opacity: 0; visibility: hidden; }
+    .loader svg {
+      width: 46px;
+      height: 46px;
+      animation: spin 1.6s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* MOBILE */
+    @media (max-width: 760px) {
+      .nav__links { display: none; }
+      .hero h1 { top: 14vh; }
+      .hero__side { top: auto; bottom: 14vh; right: 18px; width: 62vw; }
+      .hero .flower--cosmos { width: 110vw; left: -38vw; bottom: -55vw; }
+      .s1 .num { top: 16vh; left: auto; right: 6vw; }
+      .s1 .text, .s3 .text { left: 18px; right: 18px; width: auto; top: auto; bottom: 10vh; }
+      .s2 .text { left: 18px; right: 18px; width: auto; top: 14vh; }
+      .s3 .flower--passion { width: 90vw; }
+      .foot .cols { right: 18px; bottom: 150px; gap: 30px; }
+      .foot .brand { bottom: 150px; }
+    }
+  </style>
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div class="loader" id="loader">
+    <svg viewBox="0 0 40 40" fill="#0d0b1a" aria-hidden="true">
+      <path d="M20 0c1.2 11.5 8.5 18.8 20 20-11.5 1.2-18.8 8.5-20 20-1.2-11.5-8.5-18.8-20-20C11.5 18.8 18.8 11.5 20 0z"/>
+    </svg>
+  </div>
+
+  <nav class="nav">
+    <a class="logo" href="#top" aria-label="Home">
+      <svg viewBox="0 0 40 40" fill="currentColor" aria-hidden="true">
+        <path d="M20 0c1.2 11.5 8.5 18.8 20 20-11.5 1.2-18.8 8.5-20 20-1.2-11.5-8.5-18.8-20-20C11.5 18.8 18.8 11.5 20 0z"/>
+      </svg>
+    </a>
+    <div class="nav__links">
+      <a href="#about">Inside the class</a>
+      <a href="#contact">Ping us</a>
+    </div>
+    <a class="nav__cta" href="#access">Buzz in!</a>
+  </nav>
+
+  <canvas id="bee" data-testid="bee-canvas"></canvas>
+
+  <main>
+    <section class="hero" id="top" data-theme="light">
+      <h1 data-speed="0.55"><span class="line"><span>Imagine your next site</span></span><span class="line"><span>built just like this</span></span></h1>
+      <img class="flower flower--cosmos" data-speed="-0.25" data-rot="8" src="https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20261017_132919_c994332b-7f9d-43b5-933d-1e94faa91dd4.png" alt="">
+      <div class="hero__side">
+        <p>Master 3D animation in just three days with our newest program</p>
+        <a class="join" href="#access"><i><svg viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 1l4 4-4 4"/></svg></i>Buzz in!</a>
+      </div>
+    </section>
+
+    <section class="s1" id="about" data-theme="light">
+      <img class="flower flower--hang" data-speed="0.35" data-rot="-6" src="https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20261017_132924_764b726d-d37a-44cc-8eba-662d823d9a4c.png" alt="">
+      <div class="num reveal">01</div>
+      <div class="text">
+        <h2 class="title reveal d1">Explore this<br>Universe of<br>3D Motion</h2>
+        <p class="copy reveal d2">Every lesson is crafted by studio veterans to equip you with the newest methods and software in 3D animation. Whether you're just starting or already a pro, our program will sharpen your skills fast.</p>
+      </div>
+    </section>
+
+    <section class="s2" id="access" data-theme="dark">
+      <div class="text">
+        <div class="num reveal">02</div>
+        <h2 class="title reveal d1">Claim Early<br>Invite</h2>
+        <p class="copy reveal d2">Get early entry to our all-new 3D animation lessons! Add your name to the waitlist and you'll be first to enroll with VIP pricing.</p>
+      </div>
+      <img class="flower flower--iris" data-speed="-0.3" data-rot="10" src="https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20261017_132926_a7892ae5-8052-4e4b-96a8-ccbdcaaaa5ad.png" alt="">
+    </section>
+
+    <section class="s3" data-theme="light">
+      <img class="flower flower--passion" data-speed="-0.2" data-rot="-10" src="https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20261017_132921_d71538ea-5066-4372-963a-2f2d6468374f.png" alt="">
+      <div class="text">
+        <div class="num reveal">03</div>
+        <h2 class="title reveal d1">Study and<br>Build with Us!</h2>
+        <p class="copy reveal d2">Become part of a lively hive of artists. Ship real work, get notes from expert mentors and see your concepts come alive in vivid 3D depth.</p>
+      </div>
+    </section>
+
+    <section class="foot" id="contact" data-theme="light">
+      <div class="cta"><h2 class="title reveal">Prepared to fly high?</h2><a class="join reveal d1" href="#access"><i><svg viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 1l4 4-4 4"/></svg></i>Buzz in!</a></div>
+      <div class="brand reveal"><strong>Melli_Motion</strong><span>A 3D motion academy</span></div>
+      <div class="cols reveal d1">
+        <div><a href="#">YouTube</a><a href="#">LinkedIn</a><a href="#">Instagram</a></div>
+        <div><a href="#">Facebook</a><a href="#">Dribbble</a></div>
+      </div>
+    </section>
+  </main>
+
+  <div class="badge">
+    <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+      <circle cx="6" cy="6" r="4.2"/>
+      <circle cx="14" cy="6" r="4.2" opacity=".75"/>
+      <circle cx="6" cy="14" r="4.2" opacity=".75"/>
+      <circle cx="14" cy="14" r="4.2"/>
+    </svg>
+    Made by <b>Melli</b>
+  </div>
+
+  <script type="module">
+    import * as THREE from 'three';
+    import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+    // 5a. DOM scroll effects
+    const sections = [...document.querySelectorAll('main > section')];
+    const parallaxEls = [...document.querySelectorAll('[data-speed]')];
+
+    const io = new IntersectionObserver((entries) => {
+      for (const entry of entries) {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('in');
+          io.unobserve(entry.target);
+        }
+      }
+    }, { threshold: 0.3 });
+    sections.forEach((sec) => io.observe(sec));
+
+    function updateScrollEffects() {
+      const vh = window.innerHeight || 1;
+      for (const el of parallaxEls) {
+        const sec = el.closest('section');
+        if (!sec) continue;
+        const p = -sec.getBoundingClientRect().top / vh;
+        const speed = parseFloat(el.dataset.speed || '0');
+        const rot = parseFloat(el.dataset.rot || '0');
+        el.style.transform = `translate3d(0,${p * speed * vh}px,0)rotate(${p * rot}deg)`;
+      }
+
+      const probeY = vh * 0.06;
+      let dark = false;
+      for (const sec of sections) {
+        const r = sec.getBoundingClientRect();
+        if (r.top <= probeY && r.bottom > probeY) {
+          dark = sec.dataset.theme === 'dark';
+          break;
+        }
+      }
+      document.body.classList.toggle('on-dark', dark);
+    }
+
+    window.addEventListener('scroll', updateScrollEffects, { passive: true });
+    window.addEventListener('resize', updateScrollEffects, { passive: true });
+    updateScrollEffects();
+
+    // 5b. Loader
+    const loaderEl = document.getElementById('loader');
+    const canvasEl = document.getElementById('bee');
+    let loaderDismissed = false;
+
+    function revealPage(canvasReady) {
+      if (!loaderDismissed) {
+        loaderDismissed = true;
+        loaderEl.classList.add('done');
+        document.body.classList.add('loaded');
+      }
+      if (canvasReady) {
+        canvasEl.classList.add('ready');
+      }
+    }
+
+    setTimeout(() => revealPage(false), 2500);
+
+    // 5c. three.js scene & software-WebGL detection
+    const isSoftwareGl = (() => {
+      const probe = document.createElement('canvas').getContext('webgl2');
+      if (!probe) return true;
+      const ext = probe.getExtension('WEBGL_debug_renderer_info');
+      const param = ext ? ext.UNMASKED_RENDERER_WEBGL : probe.RENDERER;
+      const gpu = String(probe.getParameter(param));
+      probe.getExtension('WEBGL_lose_context')?.loseContext();
+      return /SwiftShader|llvmpipe|softpipe|Software|Basic Render/i.test(gpu);
+    })();
+
+    const renderer = new THREE.WebGLRenderer({
+      canvas: canvasEl,
+      antialias: !isSoftwareGl,
+      alpha: true,
+      powerPreference: 'high-performance',
+    });
+    renderer.setPixelRatio(isSoftwareGl ? 1 : Math.min(window.devicePixelRatio, 2));
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.18;
+
+    const scene = new THREE.Scene();
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+    pmrem.dispose();
+
+    const camera = new THREE.PerspectiveCamera(30, window.innerWidth / window.innerHeight, 0.1, 100);
+    camera.position.set(0, 0, 10);
+
+    function onResize() {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight, false);
+    }
+    window.addEventListener('resize', onResize);
+    onResize();
+
+    scene.add(new THREE.HemisphereLight(0xf6f2ff, 0x6f57c2, 1.35));
+    const keyLight = new THREE.DirectionalLight(0xfff4e0, 2.5);
+    keyLight.position.set(3, 5, 6);
+    scene.add(keyLight);
+    const rimLight = new THREE.DirectionalLight(0xd2c4ff, 2.2);
+    rimLight.position.set(-5, 2.5, -4);
+    scene.add(rimLight);
+
+    // Hierarchy: scene > flight > beeRoot > butterfly body + wing groups
+    // beeRoot frame: +X = head, +Y = up, +Z = right side
+    const flight = new THREE.Group();
+    scene.add(flight);
+    const beeRoot = new THREE.Group();
+    flight.add(beeRoot);
+
+    // 5d. Procedural sculpted Morpho-blue butterfly anatomy (slender body, eyes, clubbed antennae, proboscis, sleek tucked legs)
+    function buildButterflyBody() {
+      const bodyGroup = new THREE.Group();
+
+      const velvetMat = new THREE.MeshPhysicalMaterial({
+        color: 0x0d142c,
+        roughness: 0.65,
+        metalness: 0.14,
+        sheen: 0.95,
+        sheenRoughness: 0.48,
+        sheenColor: new THREE.Color(0x45a6ff),
+        iridescence: 0.45,
+        iridescenceIOR: 1.38,
+        envMapIntensity: 0.9,
+      });
+
+      const accentDarkMat = new THREE.MeshPhysicalMaterial({
+        color: 0x090e20,
+        roughness: 0.36,
+        metalness: 0.22,
+        clearcoat: 0.4,
+        clearcoatRoughness: 0.3,
+        envMapIntensity: 0.95,
+      });
+
+      const eyeMat = new THREE.MeshPhysicalMaterial({
+        color: 0x070c1c,
+        roughness: 0.10,
+        metalness: 0.18,
+        clearcoat: 1.0,
+        clearcoatRoughness: 0.06,
+        iridescence: 0.75,
+        iridescenceIOR: 1.4,
+        envMapIntensity: 1.2,
+      });
+
+      // Continuous tapered body profile along Y before rotating onto +X
+      const profile = [
+        new THREE.Vector2(0.000, -0.345),
+        new THREE.Vector2(0.009, -0.328),
+        new THREE.Vector2(0.018, -0.275),
+        new THREE.Vector2(0.025, -0.195),
+        new THREE.Vector2(0.027, -0.115),
+        new THREE.Vector2(0.024, -0.038),
+        new THREE.Vector2(0.015,  0.024), // slender petiole waist
+        new THREE.Vector2(0.030,  0.065),
+        new THREE.Vector2(0.041,  0.125), // muscular thorax
+        new THREE.Vector2(0.038,  0.185),
+        new THREE.Vector2(0.026,  0.228),
+        new THREE.Vector2(0.017,  0.244), // neck
+        new THREE.Vector2(0.027,  0.266), // head
+        new THREE.Vector2(0.028,  0.290),
+        new THREE.Vector2(0.016,  0.306),
+        new THREE.Vector2(0.000,  0.310),
+      ];
+      const bodyGeo = new THREE.LatheGeometry(profile, 32);
+      bodyGeo.rotateZ(-Math.PI / 2); // +Y -> +X (head at +X)
+      const bodyMesh = new THREE.Mesh(bodyGeo, velvetMat);
+      bodyMesh.scale.set(1.0, 0.90, 0.84);
+      bodyMesh.frustumCulled = false;
+      bodyGroup.add(bodyMesh);
+
+      // Subtle cobalt-iridescent abdominal segment rings
+      const ringGeo = new THREE.TorusGeometry(0.025, 0.0017, 8, 24);
+      ringGeo.rotateY(Math.PI / 2);
+      const ringMat = new THREE.MeshStandardMaterial({
+        color: 0x2f79e8,
+        roughness: 0.38,
+        metalness: 0.35,
+        envMapIntensity: 1.0,
+      });
+      [-0.07, -0.12, -0.17, -0.22, -0.27].forEach((rx, idx) => {
+        const ring = new THREE.Mesh(ringGeo, ringMat);
+        const taper = [0.88, 0.97, 0.94, 0.83, 0.66][idx];
+        ring.position.set(rx, 0, 0);
+        ring.scale.set(1, taper * 0.9, taper * 0.84);
+        ring.frustumCulled = false;
+        bodyGroup.add(ring);
+      });
+
+      // Glossy compound eyes
+      const eyeGeo = new THREE.SphereGeometry(0.0155, 16, 14);
+      [-1, 1].forEach((side) => {
+        const eye = new THREE.Mesh(eyeGeo, eyeMat);
+        eye.position.set(0.282, 0.005, side * 0.019);
+        eye.scale.set(1.05, 1.0, 0.85);
+        eye.frustumCulled = false;
+        bodyGroup.add(eye);
+      });
+
+      // Graceful swept clubbed antennae
+      const clubGeo = new THREE.SphereGeometry(0.0055, 12, 10);
+      [-1, 1].forEach((side) => {
+        const antCurve = new THREE.CatmullRomCurve3([
+          new THREE.Vector3(0.294, 0.016, side * 0.010),
+          new THREE.Vector3(0.352, 0.056, side * 0.036),
+          new THREE.Vector3(0.410, 0.088, side * 0.082),
+          new THREE.Vector3(0.448, 0.106, side * 0.122),
+        ]);
+        const antGeo = new THREE.TubeGeometry(antCurve, 18, 0.0022, 6, false);
+        const antMesh = new THREE.Mesh(antGeo, accentDarkMat);
+        antMesh.frustumCulled = false;
+        bodyGroup.add(antMesh);
+
+        const club = new THREE.Mesh(clubGeo, accentDarkMat);
+        club.position.set(0.450, 0.107, side * 0.124);
+        club.scale.set(1.75, 0.85, 0.85);
+        club.rotation.set(0, -side * 0.65, 0.35);
+        club.frustumCulled = false;
+        bodyGroup.add(club);
+      });
+
+      // Delicately coiled proboscis tucked under head
+      const probPoints = [];
+      for (let i = 0; i <= 20; i++) {
+        const t = i / 20;
+        const ang = t * Math.PI * 2.4;
+        const rad = 0.013 * (1 - t * 0.62);
+        probPoints.push(new THREE.Vector3(
+          0.295 + Math.cos(ang) * rad,
+          -0.020 - Math.sin(ang) * rad,
+          0
+        ));
+      }
+      const probGeo = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(probPoints), 22, 0.0016, 6, false);
+      const probMesh = new THREE.Mesh(probGeo, accentDarkMat);
+      probMesh.frustumCulled = false;
+      bodyGroup.add(probMesh);
+
+      // Sleek folded legs tucked cleanly along ventral thorax
+      const legAnchors = [0.185, 0.135, 0.085];
+      legAnchors.forEach((lx, idx) => {
+        [-1, 1].forEach((side) => {
+          const s = 1 + idx * 0.08;
+          const legCurve = new THREE.CatmullRomCurve3([
+            new THREE.Vector3(lx, -0.020, side * 0.012),
+            new THREE.Vector3(lx - 0.024 * s, -0.036 * s, side * 0.024),
+            new THREE.Vector3(lx - 0.056 * s, -0.044 * s, side * 0.012),
+          ]);
+          const legGeo = new THREE.TubeGeometry(legCurve, 10, 0.0014, 5, false);
+          const legMesh = new THREE.Mesh(legGeo, accentDarkMat);
+          legMesh.frustumCulled = false;
+          bodyGroup.add(legMesh);
+        });
+      });
+
+      return bodyGroup;
+    }
+
+    // 5e. Procedural Morpho-blue iridescent wing artwork + vein relief bump maps + cambered geometry
+    function createButterflyWingTextures(kind) {
+      const size = 1024;
+      const colorCanvas = document.createElement('canvas');
+      colorCanvas.width = size;
+      colorCanvas.height = size;
+      const ctx = colorCanvas.getContext('2d');
+
+      const bumpCanvas = document.createElement('canvas');
+      bumpCanvas.width = size;
+      bumpCanvas.height = size;
+      const bctx = bumpCanvas.getContext('2d');
+
+      bctx.fillStyle = '#000';
+      bctx.fillRect(0, 0, size, size);
+
+      function traceSilhouette(c) {
+        c.beginPath();
+        if (kind === 'fore') {
+          c.moveTo(4, 340);
+          c.bezierCurveTo(210, 125, 625, 36, 962, 112);
+          c.bezierCurveTo(1012, 126, 1012, 192, 978, 265);
+          // Smoothly scalloped outer margin
+          c.bezierCurveTo(960, 315, 952, 362, 926, 412);
+          c.bezierCurveTo(918, 462, 888, 512, 862, 562);
+          c.bezierCurveTo(845, 616, 804, 668, 766, 706);
+          c.bezierCurveTo(722, 756, 660, 782, 588, 768);
+          c.bezierCurveTo(385, 730, 165, 655, 4, 598);
+          c.closePath();
+        } else {
+          c.moveTo(8, 175);
+          c.bezierCurveTo(275, 95, 620, 125, 835, 245);
+          c.bezierCurveTo(892, 282, 905, 355, 882, 428);
+          c.bezierCurveTo(895, 492, 870, 558, 836, 610);
+          c.bezierCurveTo(842, 672, 798, 728, 762, 768);
+          // Refined, natural butterfly tail lobe
+          c.bezierCurveTo(792, 836, 825, 902, 794, 932);
+          c.bezierCurveTo(762, 948, 718, 878, 668, 832);
+          c.bezierCurveTo(605, 862, 525, 856, 468, 828);
+          c.bezierCurveTo(388, 834, 318, 804, 260, 762);
+          c.bezierCurveTo(140, 725, 52, 662, 8, 578);
+          c.closePath();
+        }
+      }
+
+      // 1. Deep velvety midnight-navy border silhouette
+      ctx.save();
+      traceSilhouette(ctx);
+      ctx.clip();
+
+      const borderGrad = ctx.createLinearGradient(0, 0, size, size);
+      borderGrad.addColorStop(0, '#0a1230');
+      borderGrad.addColorStop(0.55, '#070b1e');
+      borderGrad.addColorStop(1, '#040612');
+      ctx.fillStyle = borderGrad;
+      ctx.fillRect(0, 0, size, size);
+
+      // 2. Electric Morpho-blue iridescent inner wing field
+      ctx.save();
+      ctx.beginPath();
+      if (kind === 'fore') {
+        ctx.moveTo(10, 368);
+        ctx.bezierCurveTo(205, 185, 555, 130, 845, 195);
+        ctx.bezierCurveTo(875, 224, 852, 326, 812, 422);
+        ctx.bezierCurveTo(784, 526, 720, 634, 616, 688);
+        ctx.bezierCurveTo(405, 670, 185, 615, 10, 570);
+      } else {
+        ctx.moveTo(14, 210);
+        ctx.bezierCurveTo(250, 150, 545, 178, 735, 295);
+        ctx.bezierCurveTo(768, 366, 746, 504, 684, 626);
+        ctx.bezierCurveTo(606, 738, 456, 756, 306, 704);
+        ctx.bezierCurveTo(156, 670, 62, 610, 14, 552);
+      }
+      ctx.closePath();
+
+      const iridGrad = ctx.createRadialGradient(
+        195, kind === 'fore' ? 410 : 400, 30,
+        435, kind === 'fore' ? 405 : 435, 640
+      );
+      iridGrad.addColorStop(0.00, '#96ecff');
+      iridGrad.addColorStop(0.22, '#42b8ff');
+      iridGrad.addColorStop(0.50, '#1c6ef2');
+      iridGrad.addColorStop(0.78, '#1339ad');
+      iridGrad.addColorStop(1.00, '#091547');
+      ctx.fillStyle = iridGrad;
+      ctx.filter = 'blur(12px)';
+      ctx.fill();
+      ctx.filter = 'none';
+      ctx.restore();
+
+      // Secondary cyan-aqua & cobalt metallic sheen band
+      const sheenGrad = ctx.createRadialGradient(
+        kind === 'fore' ? 495 : 445,
+        kind === 'fore' ? 345 : 425,
+        24,
+        kind === 'fore' ? 495 : 445,
+        kind === 'fore' ? 345 : 425,
+        365
+      );
+      sheenGrad.addColorStop(0, 'rgba(130, 232, 255, 0.56)');
+      sheenGrad.addColorStop(0.45, 'rgba(38, 132, 255, 0.30)');
+      sheenGrad.addColorStop(1, 'rgba(12, 42, 145, 0)');
+      ctx.fillStyle = sheenGrad;
+      ctx.fillRect(0, 0, size, size);
+
+      // 3. Shimmering Morpho wing micro-scales radiating along veins
+      for (let r = 80; r < 820; r += 14) {
+        const steps = Math.floor(r * 0.14);
+        for (let s = 0; s < steps; s++) {
+          const ang = -0.48 + (s / steps) * 1.22;
+          const sx = 18 + Math.cos(ang) * r;
+          const sy = (kind === 'fore' ? 465 : 405) + Math.sin(ang) * r * 0.72;
+          ctx.fillStyle = (s + r) % 3 === 0 ? 'rgba(185,245,255,0.16)' : 'rgba(36,125,255,0.14)';
+          ctx.beginPath();
+          ctx.ellipse(sx, sy, 5.5, 2.6, ang, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      // 4. Crisp pearl-ivory & ice-blue spots along dark border
+      function drawSpot(x, y, rx, ry, rot, fill) {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.rotate(rot);
+        const g = ctx.createRadialGradient(0, 0, 1, 0, 0, Math.max(rx, ry));
+        g.addColorStop(0, fill);
+        g.addColorStop(0.68, fill);
+        g.addColorStop(1, 'rgba(255,255,255,0)');
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      if (kind === 'fore') {
+        // Sub-apical bright pearl spots + costal bar
+        drawSpot(625, 138, 42, 12, -0.14, 'rgba(195, 245, 255, 0.85)');
+        drawSpot(838, 190, 34, 14, 0.14, 'rgba(244, 251, 255, 0.95)');
+        drawSpot(882, 248, 28, 12, 0.24, 'rgba(218, 244, 255, 0.90)');
+        drawSpot(896, 312, 20, 10, 0.34, 'rgba(185, 232, 255, 0.84)');
+        // Outer marginal crescents
+        [
+          [928, 392, 0.45],
+          [894, 474, 0.55],
+          [852, 550, 0.66],
+          [798, 624, 0.80],
+          [728, 694, 0.95],
+        ].forEach(([mx, my, rot]) => {
+          drawSpot(mx, my, 17, 7.5, rot, 'rgba(232, 248, 255, 0.82)');
+        });
+      } else {
+        // Marginal ice-blue & pearl crescents + subtle tail highlight
+        [
+          [812, 312, 0.42],
+          [832, 408, 0.58],
+          [816, 502, 0.72],
+          [782, 598, 0.86],
+          [726, 690, 1.05],
+          [602, 782, 1.35],
+          [460, 786, 1.55],
+        ].forEach(([mx, my, rot]) => {
+          drawSpot(mx, my, 19, 8.5, rot, 'rgba(220, 246, 255, 0.86)');
+        });
+        ctx.strokeStyle = 'rgba(120, 222, 255, 0.72)';
+        ctx.lineWidth = 5.5;
+        ctx.beginPath();
+        ctx.moveTo(645, 695);
+        ctx.quadraticCurveTo(740, 805, 780, 905);
+        ctx.stroke();
+      }
+
+      // 5. Crisp dark obsidian wing venation (color + matching bump relief)
+      const veins = kind === 'fore' ? [
+        [[8, 395], [340, 252], [645, 178], [966, 150]],
+        [[8, 415], [360, 302], [665, 264], [940, 282]],
+        [[8, 435], [350, 365], [645, 362], [916, 412]],
+        [[8, 456], [340, 440], [630, 468], [862, 548]],
+        [[8, 480], [320, 520], [588, 582], [782, 678]],
+        [[8, 515], [290, 592], [520, 676], [678, 760]],
+        [[340, 252], [475, 342], [350, 440]],
+      ] : [
+        [[10, 250], [325, 212], [615, 218], [840, 290]],
+        [[10, 288], [335, 288], [632, 336], [864, 425]],
+        [[10, 330], [330, 372], [618, 456], [826, 572]],
+        [[10, 378], [310, 462], [568, 588], [748, 738]],
+        [[10, 425], [278, 545], [498, 684], [664, 822]],
+        [[10, 476], [220, 618], [385, 742], [482, 822]],
+        [[335, 288], [422, 382], [310, 462]],
+      ];
+
+      veins.forEach((pts) => {
+        ctx.strokeStyle = 'rgba(7, 10, 28, 0.90)';
+        ctx.lineCap = 'round';
+        ctx.lineWidth = 7.0;
+        ctx.beginPath();
+        ctx.moveTo(pts[0][0], pts[0][1]);
+        if (pts.length === 4) {
+          ctx.bezierCurveTo(pts[1][0], pts[1][1], pts[2][0], pts[2][1], pts[3][0], pts[3][1]);
+        } else {
+          ctx.quadraticCurveTo(pts[1][0], pts[1][1], pts[2][0], pts[2][1]);
+        }
+        ctx.stroke();
+
+        bctx.strokeStyle = '#d6d6d6';
+        bctx.lineCap = 'round';
+        bctx.lineWidth = 6.5;
+        bctx.beginPath();
+        bctx.moveTo(pts[0][0], pts[0][1]);
+        if (pts.length === 4) {
+          bctx.bezierCurveTo(pts[1][0], pts[1][1], pts[2][0], pts[2][1], pts[3][0], pts[3][1]);
+        } else {
+          bctx.quadraticCurveTo(pts[1][0], pts[1][1], pts[2][0], pts[2][1]);
+        }
+        bctx.stroke();
+      });
+
+      // Soft dark inner margin vignette for velvety depth
+      ctx.strokeStyle = 'rgba(5, 8, 22, 0.72)';
+      ctx.lineWidth = 20;
+      traceSilhouette(ctx);
+      ctx.stroke();
+
+      ctx.restore();
+
+      const map = new THREE.CanvasTexture(colorCanvas);
+      map.colorSpace = THREE.SRGBColorSpace;
+      map.anisotropy = renderer.capabilities.getMaxAnisotropy();
+      map.needsUpdate = true;
+
+      const bumpMap = new THREE.CanvasTexture(bumpCanvas);
+      bumpMap.anisotropy = renderer.capabilities.getMaxAnisotropy();
+      bumpMap.needsUpdate = true;
+
+      return { map, bumpMap };
+    }
+
+    function createCamberedWingGeometry(span, chord, camber) {
+      const geom = new THREE.PlaneGeometry(span, chord, 24, 18);
+      const pos = geom.attributes.position;
+      const uv = geom.attributes.uv;
+
+      for (let i = 0; i < pos.count; i++) {
+        const u = uv.getX(i);
+        const v = uv.getY(i);
+        const x = pos.getX(i) + span * 0.5 - span * 0.025;
+        const y = pos.getY(i);
+        const chordArc = Math.sin(v * Math.PI) * camber * Math.sin(u * Math.PI * 0.88);
+        const spanWave = Math.sin(u * Math.PI * 1.4) * 0.008 - 0.014 * u * u;
+        pos.setXYZ(i, x, y, chordArc + spanWave);
+      }
+
+      geom.rotateX(-Math.PI / 2);
+      geom.rotateY(-Math.PI / 2);
+      geom.computeVertexNormals();
+      return geom;
+    }
+
+    const foreTextures = createButterflyWingTextures('fore');
+    const hindTextures = createButterflyWingTextures('hind');
+
+    const foreMat = new THREE.MeshPhysicalMaterial({
+      map: foreTextures.map,
+      bumpMap: foreTextures.bumpMap,
+      bumpScale: 0.011,
+      transparent: true,
+      alphaTest: 0.06,
+      side: THREE.DoubleSide,
+      roughness: 0.30,
+      metalness: 0.18,
+      iridescence: 1.0,
+      iridescenceIOR: 1.42,
+      iridescenceThicknessRange: [260, 520],
+      sheen: 0.75,
+      sheenRoughness: 0.40,
+      sheenColor: new THREE.Color(0x8ee8ff),
+      envMapIntensity: 1.25,
+    });
+
+    const hindMat = new THREE.MeshPhysicalMaterial({
+      map: hindTextures.map,
+      bumpMap: hindTextures.bumpMap,
+      bumpScale: 0.011,
+      transparent: true,
+      alphaTest: 0.06,
+      side: THREE.DoubleSide,
+      roughness: 0.32,
+      metalness: 0.16,
+      iridescence: 0.96,
+      iridescenceIOR: 1.40,
+      iridescenceThicknessRange: [280, 540],
+      sheen: 0.75,
+      sheenRoughness: 0.40,
+      sheenColor: new THREE.Color(0x8ee8ff),
+      envMapIntensity: 1.25,
+    });
+
+    const wingSpecs = [
+      {
+        geom: createCamberedWingGeometry(0.62, 0.50, 0.022),
+        mat: foreMat,
+        offsetX: 0.028,
+        offsetY: 0.006,
+        sweep: 0.09,
+        phase: 0,
+        amp: 0.45,
+      },
+      {
+        geom: createCamberedWingGeometry(0.48, 0.47, 0.016),
+        mat: hindMat,
+        offsetX: -0.098,
+        offsetY: -0.005,
+        sweep: -0.17,
+        phase: -0.35,
+        amp: 0.41,
+      },
+    ];
+
+    const flapGroups = [];
+
+    function buildButterflyWingSide(anchorX, anchorY, anchorZ, mirrorZ) {
+      const sideRoot = new THREE.Group();
+      if (mirrorZ) {
+        sideRoot.scale.z = -1;
+      }
+      const hinge = new THREE.Group();
+      hinge.position.set(anchorX, anchorY, anchorZ);
+      sideRoot.add(hinge);
+
+      wingSpecs.forEach((spec) => {
+        const sweepGroup = new THREE.Group();
+        sweepGroup.position.set(spec.offsetX, spec.offsetY, 0);
+        sweepGroup.rotation.y = spec.sweep;
+        hinge.add(sweepGroup);
+
+        const flapGroup = new THREE.Group();
+        const mesh = new THREE.Mesh(spec.geom, spec.mat);
+        mesh.frustumCulled = false;
+        flapGroup.add(mesh);
+        sweepGroup.add(flapGroup);
+        flapGroups.push({ group: flapGroup, phase: spec.phase, amp: spec.amp });
+      });
+
+      return sideRoot;
+    }
+
+    beeRoot.add(buildButterflyBody());
+    beeRoot.add(buildButterflyWingSide(0.145, 0.028, 0.016, false));
+    beeRoot.add(buildButterflyWingSide(0.145, 0.028, 0.016, true));
+
+    const modelLoaded = true;
+    document.body.dataset.beeReady = 'true';
+    requestAnimationFrame(() => revealPage(true));
+
+    // 5f. Scroll-driven flight path
+    const DESKTOP_KEYS = [
+      { x: -0.03, y: -0.12, s: 1.00, yaw: 150, pitch: 6,  roll: -4 },
+      { x: -0.30, y: -0.04, s: 1.00, yaw: 125, pitch: 10, roll: 6  },
+      { x:  0.22, y: -0.30, s: 1.00, yaw: 40,  pitch: -6, roll: -8 },
+      { x: -0.22, y:  0.02, s: 0.96, yaw: 160, pitch: 8,  roll: 4  },
+      { x:  0.02, y: -0.08, s: 0.92, yaw: 105, pitch: 4,  roll: 0  },
+    ];
+
+    const MOBILE_KEYS = [
+      { x: 0.05, y: -0.02, s: 0.75, yaw: 150, pitch: 6,  roll: -4 },
+      { x: 0.10, y:  0.12, s: 0.80, yaw: 125, pitch: 10, roll: 6  },
+      { x: 0.15, y: -0.20, s: 0.75, yaw: 40,  pitch: -6, roll: -8 },
+      { x: 0.25, y:  0.20, s: 0.72, yaw: 160, pitch: 8,  roll: 4  },
+      { x: 0.00, y:  0.10, s: 0.70, yaw: 105, pitch: 4,  roll: 0  },
+    ];
+
+    function clamp(v, lo, hi) {
+      return Math.min(hi, Math.max(lo, v));
+    }
+
+    function lerp(a, b, t) {
+      return a + (b - a) * t;
+    }
+
+    function ease(t) {
+      return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+    }
+
+    function lerpAngle(a, b, t) {
+      const d = ((b - a + 540) % 360) - 180;
+      return a + d * t;
+    }
+
+    function targetAt(p) {
+      const K = window.innerWidth < 760 ? MOBILE_KEYS : DESKTOP_KEYS;
+      const safeP = Number.isFinite(p) ? clamp(p, 0, K.length - 1) : 0;
+      const i = Math.min(K.length - 2, Math.floor(safeP));
+      const f = safeP - i;
+      const t = ease(clamp((f - 0.12) / 0.76, 0, 1));
+      const dive = Math.sin(t * Math.PI) * -0.22;
+      const a = K[i];
+      const b = K[i + 1];
+      return {
+        x: lerp(a.x, b.x, t),
+        y: lerp(a.y, b.y, t) + dive,
+        s: lerp(a.s, b.s, t) * (1 + Math.sin(t * Math.PI) * 0.12),
+        yaw: lerpAngle(a.yaw, b.yaw, t),
+        pitch: lerp(a.pitch, b.pitch, t),
+        roll: lerp(a.roll, b.roll, t),
+        moving: Math.sin(t * Math.PI),
+      };
+    }
+
+    // Mouse tracking in NDC (-1..1, y up)
+    const mouse = { tx: 0, ty: 0, sx: 0, sy: 0 };
+    window.addEventListener('pointermove', (e) => {
+      mouse.tx = (e.clientX / window.innerWidth) * 2 - 1;
+      mouse.ty = -((e.clientY / window.innerHeight) * 2 - 1);
+    }, { passive: true });
+
+    // Initial state at section 0
+    const initialTarget = targetAt(0);
+    const cur = {
+      x: initialTarget.x,
+      y: initialTarget.y,
+      s: initialTarget.s,
+      yaw: initialTarget.yaw,
+      pitch: initialTarget.pitch,
+      roll: initialTarget.roll,
+    };
+
+    // 5g. Animation loop (graceful butterfly wingbeat + bobbing glide)
+    const clock = new THREE.Clock();
+
+    function afterDraw(cb) {
+      const gl = renderer.getContext();
+      const sync = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
+      gl.flush();
+      const poll = () => {
+        const state = sync && gl.getSyncParameter(sync, gl.SYNC_STATUS);
+        if (state === gl.UNSIGNALED) {
+          setTimeout(poll, 5);
+        } else {
+          if (sync) gl.deleteSync(sync);
+          setTimeout(cb, 80);
+        }
+      };
+      setTimeout(poll, 5);
+    }
+
+    function tick() {
+      const dt = Math.min(clock.getDelta(), 0.05);
+      const t = clock.elapsedTime;
+      const vh = window.innerHeight || 1;
+      const p = window.scrollY / vh;
+      const target = targetAt(p);
+
+      const k = 1 - Math.exp(-dt * 3.2);
+      const kYaw = 1 - Math.exp(-dt * 2.6);
+      const kMouse = 1 - Math.exp(-dt * 2.0);
+
+      const prevX = cur.x;
+      const prevY = cur.y;
+
+      cur.x = lerp(cur.x, target.x, k);
+      cur.y = lerp(cur.y, target.y, k);
+      cur.s = lerp(cur.s, target.s, k);
+      cur.pitch = lerp(cur.pitch, target.pitch, k);
+      cur.roll = lerp(cur.roll, target.roll, k);
+      cur.yaw = lerpAngle(cur.yaw, target.yaw, kYaw);
+
+      mouse.sx = lerp(mouse.sx, mouse.tx, kMouse);
+      mouse.sy = lerp(mouse.sy, mouse.ty, kMouse);
+
+      const safeDt = Math.max(dt, 1e-4);
+      const vx = (cur.x - prevX) / safeDt;
+      const vy = (cur.y - prevY) / safeDt;
+
+      const freq = Math.PI * 2 * (3.4 + target.moving * 2.0);
+      const beatLift = Math.sin(t * freq - 0.6) * 0.032;
+
+      const halfH = Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2) * camera.position.z;
+      const halfW = halfH * camera.aspect;
+      const hover = Math.sin(t * 2.1) * 0.045 + Math.sin(t * 3.7) * 0.015 + beatLift;
+
+      flight.position.set(
+        cur.x * halfW + Math.sin(t * 1.3) * 0.04 + mouse.sx * 0.12,
+        cur.y * halfH + hover * halfH * 0.5 + mouse.sy * 0.08,
+        Math.sin(t * 0.9) * 0.15
+      );
+      flight.scale.setScalar(halfH * 2 * 0.36 * cur.s);
+      flight.rotation.set(0, -THREE.MathUtils.degToRad(cur.yaw + mouse.sx * 12), 0);
+
+      const pitchDeg = cur.pitch - clamp(vy * 22, -28, 28) + Math.sin(t * 2.1 + 1) * 3 + Math.cos(t * freq) * 4 + mouse.sy * 6;
+      const rollDeg = cur.roll + clamp(vx * 18, -30, 30) + Math.sin(t * 1.7) * 4;
+      beeRoot.rotation.set(
+        THREE.MathUtils.degToRad(rollDeg),
+        0,
+        THREE.MathUtils.degToRad(pitchDeg),
+        'YZX'
+      );
+
+      for (let i = 0; i < flapGroups.length; i++) {
+        const fg = flapGroups[i];
+        const a = Math.sin(t * freq + fg.phase);
+        fg.group.rotation.x = -0.68 + a * fg.amp;
+        fg.group.rotation.z = Math.cos(t * freq + fg.phase) * 0.07;
+      }
+
+      if (modelLoaded) {
+        renderer.render(scene, camera);
+      }
+
+      if (isSoftwareGl) {
+        afterDraw(tick);
+      } else {
+        requestAnimationFrame(tick);
+      }
+    }
+
+    tick();
+  </script>
+</body>
+</html>
